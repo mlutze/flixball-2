@@ -3,18 +3,22 @@
 def main(): Unit \ Sys.Env + IO + Sys.Console = {
     let args = Sys.Env.getArgs();
     run 
-        match args {
-            case Nil => Gui.runWithGui()
-            case _ => 
-                let config = Cli.parse(args);
-                runAll(config#gameConfig, config#numRuns)
+        // The game state lives in the global region.
+        // An entry point cannot have the global heap effects, so we turn them into `IO`.
+        unsafe { Read[Global], Write[Global] } as IO {
+            match args {
+                case Nil => Gui.runWithGui()
+                case _ => 
+                    let config = Cli.parse(args);
+                    runAll(config#gameConfig, config#numRuns)
+            }
         }
     with handler Cli.Error {
         def error(msg, _) = Sys.Console.println("Command error: ${msg}")
     }
 }
 
-def runAll(config: GameConfig, num: Int32): Unit \ IO + Sys.Console = {
+def runAll(config: GameConfig, num: Int32): Unit \ { IO, Sys.Console, Read[Global], Write[Global] } = {
     if (num <= 0) {
         ()
     } else {

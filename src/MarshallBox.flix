@@ -14,7 +14,7 @@ type alias MarshallBox = {
 }
 
 mod MarshallBox {
-    pub def addTimeMs(ms: Int32, box: MarshallBox): Unit \ IO = {
+    pub def addTimeMs(ms: Int32, box: MarshallBox): Unit \ { Read[Global], Write[Global] } = {
         box#timeMs |> Ref.transform(time -> time + ms);
         box#state |> Ref.transform(s -> match s {
             case GameState.Play => GameState.Play
@@ -28,7 +28,7 @@ mod MarshallBox {
         })
     }
 
-    pub def clearJunk(box: MarshallBox): Unit \ IO = {
+    pub def clearJunk(box: MarshallBox): Unit \ { IO, Read[Global], Write[Global] } = {
         match MutList.pop(box#preGameJunk) {
             case None => () // done
             case Some(body) =>

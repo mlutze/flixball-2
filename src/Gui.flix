@@ -51,12 +51,12 @@ mod Gui {
     import java.lang.{String => JString}
     import java.lang.System
 
-    pub def runWithGui(): Unit \ IO = {
+    pub def runWithGui(): Unit \ { IO, Read[Global], Write[Global] } = {
         FlatLightLaf.setup();
         mkSetupPage()
     }
 
-    def mkSetupPage(): Unit \ IO = {
+    def mkSetupPage(): Unit \ { IO, Read[Global], Write[Global] } = {
         let mainPanel = new JFrame("Flixball 2");
 
         let panelIndex = Ref.fresh(Static, 0);
@@ -105,7 +105,7 @@ mod Gui {
         mainPanel.setVisible(true)
     }
 
-    def mkTeamPanel(name: Ref[String, Static], color: Ref[Color, Static], panelIndex: Ref[Int32, Static], bots: MutMap[Int32, BotLine, Static], opponents: MutMap[Int32, BotLine, Static]): JPanel \ IO = {
+    def mkTeamPanel(name: Ref[String, Static], color: Ref[Color, Static], panelIndex: Ref[Int32, Static], bots: MutMap[Int32, BotLine, Static], opponents: MutMap[Int32, BotLine, Static]): JPanel \ { IO, Read[Global] } = {
         let mainPanel = new JPanel(new BorderLayout());
         mainPanel.setPreferredSize(new Dimension(500, 100));
         mainPanel.setMaximumSize(new Dimension(500, Int32.maxValue()));
@@ -123,7 +123,7 @@ mod Gui {
         mainPanel
     }
 
-    def mkNameField(name: Ref[String, Static]): JTextField \ IO = {
+    def mkNameField(name: Ref[String, Static]): JTextField \ { IO, Read[Global] } = {
         let field = new JTextField(Ref.get(name), 10);
         def onChange(_) = {
             name |> Ref.put(field.getText())
@@ -132,7 +132,7 @@ mod Gui {
         field
     }
 
-    def mkColorChooser(colorHolder: Ref[Color, Static]): JComboBox[(String, Color)] \ IO = {
+    def mkColorChooser(colorHolder: Ref[Color, Static]): JComboBox[(String, Color)] \ { IO, Read[Global] } = {
         let options = Vector#{
             ("Magenta", Color.MAGENTA),
             ("Pink", Color.PINK),
@@ -200,7 +200,7 @@ mod Gui {
         unchecked_cast(unchecked_cast(x as Object) as a)
     }
 
-    def validate(eastBots: MutMap[Int32, BotLine, Static], westBots: MutMap[Int32, BotLine, Static]): Bool \ IO = {
+    def validate(eastBots: MutMap[Int32, BotLine, Static], westBots: MutMap[Int32, BotLine, Static]): Bool \ { IO, Read[Global] } = {
         let allBots = MutMap.toMap(eastBots) `Map.union` MutMap.toMap(westBots);
         let names = allBots |> Map.valuesOf |> List.map(line -> line#nameField.getText());
         let duplicates = names
@@ -230,7 +230,7 @@ mod Gui {
         let addPlayerButton = new JButton("Add Player");
         panel.add(addPlayerButton);
 
-        def onClickAddPlayer(_): Unit \ IO = {
+        def onClickAddPlayer(_): Unit \ { IO, Read[Global], Write[Global] } = {
             run {
                 addBotLine(bots, panel, otherBots);
                 panel.revalidate();
@@ -250,7 +250,7 @@ mod Gui {
         id = Int32
     }
 
-    pub def addBotLine(botList: MutMap[Int32, BotLine, Static], botPanel: JPanel, otherBots: MutMap[Int32, BotLine, Static]): Unit \ IO + GenSym = {
+    pub def addBotLine(botList: MutMap[Int32, BotLine, Static], botPanel: JPanel, otherBots: MutMap[Int32, BotLine, Static]): Unit \ { IO, GenSym, Read[Global], Write[Global] } = {
         let numBots = MutMap.size(botList) + MutMap.size(otherBots);
         let botName = "Player ${numBots + 1}";
         let id = GenSym.next();
@@ -287,7 +287,7 @@ mod Gui {
         discard botPanel.add(panel, index)
     }
 
-    def mkGameConfig(westPlayers: MutMap[Int32, BotLine, Static], eastPlayers: MutMap[Int32, BotLine, Static]): GameConfig \ IO = {
+    def mkGameConfig(westPlayers: MutMap[Int32, BotLine, Static], eastPlayers: MutMap[Int32, BotLine, Static]): GameConfig \ { IO, Read[Global] } = {
         westPlayers = westPlayers |> MutMap.valuesOf |> List.map(mkPlayer) |> List.toMap,
         eastPlayers = eastPlayers |> MutMap.valuesOf |> List.map(mkPlayer) |> List.toMap
     }
@@ -303,7 +303,7 @@ mod Gui {
         unchecked_cast(box.getSelectedItem() as a)
     }
 
-    pub def mkSimulationPage(frames: Vector[Frame], config: DisplayConfig): Unit \ IO = {
+    pub def mkSimulationPage(frames: Vector[Frame], config: DisplayConfig): Unit \ { IO, Write[Global] } = {
         let updatingSlider = Guard.fresh(Static);
         let anchor = Ref.fresh(Static, { frame = 0, epoch = Epoch.Absolute, rate = 0, numFrames = Vector.length(frames) });
 
@@ -327,7 +327,7 @@ mod Gui {
         let forcesRef = Ref.fresh(Static, false);
 
         let pitchPanel = new JPanel {
-            def paintComponent(this: JPanel, g: Graphics): Unit \ IO = {
+            def paintComponent(this: JPanel, g: Graphics): Unit \ { IO, Read[Global] } = {
                 // super.paintComponent(g);
                 let g2 = unchecked_cast(g as Graphics2D);
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
@@ -385,7 +385,7 @@ mod Gui {
 
         let gameLoop = makeGameLoop(frames, anchor, display, slider, updatingSlider);
 
-        def onChangeSlider(_): Unit \ IO = {
+        def onChangeSlider(_): Unit \ { IO, Read[Global], Write[Global] } = {
             // ignore if we're advancing it
             updatingSlider |> Guard.ifOpen(
                 () ->
@@ -498,20 +498,20 @@ mod Gui {
         mainPanel.setVisible(true)
     }
 
-    def syncToSlider(anchor: Ref[Anchor, Static], slider: JSlider): Int32 \ IO = {
+    def syncToSlider(anchor: Ref[Anchor, Static], slider: JSlider): Int32 \ { IO, Read[Global] } = {
         let value = getCurrentFrame(Ref.get(anchor));
         slider.setValue(value);
         value
     }
 
-    def setAnchor(value: Int32, anchor: Ref[Anchor, Static]): Unit \ IO = {
+    def setAnchor(value: Int32, anchor: Ref[Anchor, Static]): Unit \ { IO, Read[Global], Write[Global] } = {
         let epoch = Epoch.Relative(System.currentTimeMillis());
         let numFrames = Ref.get(anchor)#numFrames;
         let rate = Ref.get(anchor)#rate;
         Ref.put({ frame = value, epoch = epoch, rate = rate, numFrames = numFrames }, anchor)
     }
 
-    def syncFromSlider(anchor: Ref[Anchor, Static], slider: JSlider): Int32 \ IO = {
+    def syncFromSlider(anchor: Ref[Anchor, Static], slider: JSlider): Int32 \ { IO, Read[Global], Write[Global] } = {
         let value = slider.getValue();
         let epoch = match Ref.get(anchor)#epoch {
             case Epoch.Absolute => Epoch.Absolute
@@ -552,14 +552,14 @@ mod Gui {
         case Relative(Int64)
     }
 
-    def pauseAnchor(anchor: Ref[Anchor, Static]): Unit \ IO = {
+    def pauseAnchor(anchor: Ref[Anchor, Static]): Unit \ { IO, Read[Global], Write[Global] } = {
         let frame = getCurrentFrame(Ref.get(anchor));
         let numFrames = Ref.get(anchor)#numFrames;
         let rate = 0;
         Ref.put({ frame = frame, epoch = Epoch.Absolute, rate = rate, numFrames = numFrames }, anchor)
     }
 
-    def unpauseAnchor(rate: Int32, anchor: Ref[Anchor, Static]): Unit \ IO = {
+    def unpauseAnchor(rate: Int32, anchor: Ref[Anchor, Static]): Unit \ { IO, Read[Global], Write[Global] } = {
         let frame = getCurrentFrame(Ref.get(anchor));
         let numFrames = Ref.get(anchor)#numFrames;
         let epoch = Epoch.Relative(System.currentTimeMillis());

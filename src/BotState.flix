@@ -16,7 +16,7 @@ mod BotState {
         BotState.setByte(Byteable.toByte(x))
     }
 
-    pub def runWithRef(ref: Ref[Int8, r], f: Unit -> a \ ef): a \ (ef - BotState) + r = {
+    pub def runWithRef(ref: Ref[Int8, r], f: Unit -> a \ ef): a \ (ef - BotState) + { Read[r], Write[r] } = {
         run f() with handler BotState {
             def getByte(k) = k(Ref.get(ref))
             def setByte(b, k) = { Ref.put(b, ref); k() }

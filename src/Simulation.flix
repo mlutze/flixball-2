@@ -52,7 +52,7 @@ mod Simulation {
     use Rendering.renderPitch
 
     use Math.Random
-    pub def runHeadless(): Unit \ IO = {
+    pub def runHeadless(): Unit \ { IO, Read[Global], Write[Global] } = {
         let box = init();
         discard runGame(box);
         let westScore = Ref.get(box#westScore);
@@ -60,7 +60,7 @@ mod Simulation {
         println("${westScore},${eastScore}")
     }
 
-    pub def simulate(config: GameConfig): Vector[Frame] \ IO = {
+    pub def simulate(config: GameConfig): Vector[Frame] \ { IO, Read[Global], Write[Global] } = {
         let box = initWithConfig(config);
         runGame(box)
     }
@@ -77,7 +77,7 @@ mod Simulation {
         }
     }
 
-    pub def initWithConfig(config: GameConfig): MarshallBox \ IO = {
+    pub def initWithConfig(config: GameConfig): MarshallBox \ { IO, Read[Global], Write[Global] } = {
         let world = mkWorld();
         let ball = mkBall(world);
         addGoalWalls(world);
@@ -138,7 +138,7 @@ mod Simulation {
         }
     }
 
-    def mkPlayer(world: World[Body], name: String, team: Team, bot: Bot): PhysicsPlayer \ IO = {
+    def mkPlayer(world: World[Body], name: String, team: Team, bot: Bot): PhysicsPlayer \ { IO, Write[Global] } = {
         let body = mkPlayerBody();
         body.setUserData(UserData.Player(name));
         world.addBody(body);
@@ -152,11 +152,11 @@ mod Simulation {
         }
     }
 
-    pub def init(): MarshallBox \ IO = {
+    pub def init(): MarshallBox \ { IO, Read[Global], Write[Global] } = {
         initWithConfig(defaultConfig())
     }
 
-    def resetGame(box: MarshallBox): Unit \ IO = {
+    def resetGame(box: MarshallBox): Unit \ { IO, Read[Global], Write[Global] } = {
         box#ball.translateToOrigin();
         box#ball.setAtRest(true);
 
@@ -239,7 +239,7 @@ mod Simulation {
     }
 
     // runs one game tick; returns whether to keep going
-    def tick(box: MarshallBox, deltaTs: Float64, deltaTms: Int32): Bool \ IO = {
+    def tick(box: MarshallBox, deltaTs: Float64, deltaTms: Int32): Bool \ { IO, Read[Global], Write[Global] } = {
         let dirs = getAiDirections(box);
         executeAi(box, dirs);
         adjustDampening(box);
@@ -308,7 +308,7 @@ mod Simulation {
         continue
     }
 
-    pub def runGame(box: MarshallBox): Vector[Frame] \ IO = {
+    pub def runGame(box: MarshallBox): Vector[Frame] \ { IO, Read[Global], Write[Global] } = {
         let deltaTs  = 1.0 / Int32.toFloat64(Constants.frameRate());
         let deltaTms = Float64.truncateToInt32(deltaTs * 1000.0);
         let frames = MutList.empty(Static);
@@ -325,7 +325,7 @@ mod Simulation {
         frames |> MutList.toVector
     }
 
-    def executeAi(box: MarshallBox, forces: Map[String, Direction]): Unit \ IO = {
+    def executeAi(box: MarshallBox, forces: Map[String, Direction]): Unit \ { IO, Write[Global] } = {
         foreach (
             (name, physPlayer) <- box#players
         ) {
@@ -339,7 +339,7 @@ mod Simulation {
         }
     }
 
-    def getAiDirections(box: MarshallBox): Map[String, Direction] \ IO = {
+    def getAiDirections(box: MarshallBox): Map[String, Direction] \ { IO, Read[Global], Write[Global] } = {
         let pitch = Marshall.makePitch(box);
         def getAiForce(name, physPlayer): Direction = {
             let me = Marshall.makePlayer(name, physPlayer);

@@ -59,13 +59,13 @@ mod Gui {
     def mkSetupPage(): Unit \ { IO, Read[Global], Write[Global] } = {
         let mainPanel = new JFrame("Flixball 2");
 
-        let panelIndex = Ref.fresh(Static, 0);
-        let westBots = MutMap.empty(Static);
-        let eastBots = MutMap.empty(Static);
-        let westColor = Ref.fresh(Static, Color.RED);
-        let eastColor = Ref.fresh(Static, Color.BLUE);
-        let westName = Ref.fresh(Static, "West");
-        let eastName = Ref.fresh(Static, "East");
+        let panelIndex = Ref.fresh(Global, 0);
+        let westBots = MutMap.empty(Global);
+        let eastBots = MutMap.empty(Global);
+        let westColor = Ref.fresh(Global, Color.RED);
+        let eastColor = Ref.fresh(Global, Color.BLUE);
+        let westName = Ref.fresh(Global, "West");
+        let eastName = Ref.fresh(Global, "East");
 
         let westPanel = mkTeamPanel(westName, westColor, panelIndex, westBots, eastBots);
         let eastPanel = mkTeamPanel(eastName, eastColor, panelIndex, eastBots, westBots);
@@ -304,8 +304,8 @@ mod Gui {
     }
 
     pub def mkSimulationPage(frames: Vector[Frame], config: DisplayConfig): Unit \ { IO, Write[Global] } = {
-        let updatingSlider = Guard.fresh(Static);
-        let anchor = Ref.fresh(Static, { frame = 0, epoch = Epoch.Absolute, rate = 0, numFrames = Vector.length(frames) });
+        let updatingSlider = Guard.fresh(Global);
+        let anchor = Ref.fresh(Global, { frame = 0, epoch = Epoch.Absolute, rate = 0, numFrames = Vector.length(frames) });
 
         let scorePanel = new JPanel();
         let timeLabel = new JLabel();
@@ -324,7 +324,7 @@ mod Gui {
         scorePanel.add(timeLabel);
         scorePanel.add(eastScoreLabel);
 
-        let forcesRef = Ref.fresh(Static, false);
+        let forcesRef = Ref.fresh(Global, false);
 
         let pitchPanel = new JPanel {
             def paintComponent(this: JPanel, g: Graphics): Unit \ { IO, Read[Global] } = {

@@ -89,7 +89,7 @@ mod Simulation {
 
         let players = westPlayers `Map.union` eastPlayers;
 
-        let lastContact = Ref.fresh(Static, None);
+        let lastContact = Ref.fresh(Global, None);
         def onCollision(body1: Body, body2: Body): Unit = {
             match (getUserData(body1), getUserData(body2)) {
                 case (UserData.Player(p), UserData.Ball) =>
@@ -107,11 +107,11 @@ mod Simulation {
             players = players,
             ball = ball,
             lastContact = lastContact,
-            timeMs = Ref.fresh(Static, 0),
-            state = Ref.fresh(Static, GameState.PreGame({ remainingMs = 0 })),
-            preGameJunk = MutList.empty(Static),
-            westScore = Ref.fresh(Static, 0),
-            eastScore = Ref.fresh(Static, 0)
+            timeMs = Ref.fresh(Global, 0),
+            state = Ref.fresh(Global, GameState.PreGame({ remainingMs = 0 })),
+            preGameJunk = MutList.empty(Global),
+            westScore = Ref.fresh(Global, 0),
+            eastScore = Ref.fresh(Global, 0)
         };
 
         resetGame(box);
@@ -145,10 +145,10 @@ mod Simulation {
         {
             name = name,
             body = body,
-            state = Ref.fresh(Static, 0i8),
+            state = Ref.fresh(Global, 0i8),
             team = team,
             bot = bot,
-            lastForce = Ref.fresh(Static, Direction.north())
+            lastForce = Ref.fresh(Global, Direction.north())
         }
     }
 
@@ -311,7 +311,7 @@ mod Simulation {
     pub def runGame(box: MarshallBox): Vector[Frame] \ { IO, Read[Global], Write[Global] } = {
         let deltaTs  = 1.0 / Int32.toFloat64(Constants.frameRate());
         let deltaTms = Float64.truncateToInt32(deltaTs * 1000.0);
-        let frames = MutList.empty(Static);
+        let frames = MutList.empty(Global);
         def loop() = {
             let pitch = Marshall.makePitch(box);
             let metadata = Marshall.makeMetadata(box);

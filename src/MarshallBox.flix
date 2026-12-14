@@ -5,12 +5,12 @@ type alias MarshallBox = {
     world = World[Body],
     players = Map[String, PhysicsPlayer],
     ball = Body,
-    state = Ref[GameState, Static],
-    timeMs = Ref[Int32, Static],
-    preGameJunk = MutList[Body, Static],
-    westScore = Ref[Int32, Static],
-    eastScore = Ref[Int32, Static],
-    lastContact = Ref[Option[String], Static]
+    state = Ref[GameState, Global],
+    timeMs = Ref[Int32, Global],
+    preGameJunk = MutList[Body, Global],
+    westScore = Ref[Int32, Global],
+    eastScore = Ref[Int32, Global],
+    lastContact = Ref[Option[String], Global]
 }
 
 mod MarshallBox {

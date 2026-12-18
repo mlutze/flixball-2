@@ -28,6 +28,7 @@ mod Simulation {
     import org.dyn4j.world.World
     import java.awt.BorderLayout
     import javax.swing.JLabel
+    import java.util.Objects
     import javax.swing.JCheckBox
 
     import java.lang.{Math => JMath}
@@ -131,7 +132,7 @@ mod Simulation {
 
     def getUserData(b: Body): UserData \ IO = {
         let raw = b.getUserData();
-        if (Object.isNull(raw)) {
+        if (Objects.isNull(raw)) {
             UserData.Other
         } else {
             unchecked_cast(raw as UserData)
